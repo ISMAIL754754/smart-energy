@@ -1,0 +1,10 @@
+.env
+target/
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+ml/model/
+mobile/build/
+mobile/.dart_tool/
