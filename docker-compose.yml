@@ -22,7 +22,9 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       ML_URL: http://ml:8000
       JWT_SECRET: ${JWT_SECRET}
-    ports: ["8080:8080"]
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+    ports: ["8081:8080"]
     depends_on:
       db: {condition: service_healthy}
       ml: {condition: service_started}

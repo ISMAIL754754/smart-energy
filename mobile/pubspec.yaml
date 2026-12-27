@@ -7,3 +7,17 @@ dependencies:
   flutter:
     sdk: flutter
   http: ^1.2.0
+dev_dependencies:
+  flutter_lints: ^6.0.0
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Barlow
+      fonts:
+        - asset: fonts/Barlow-400.ttf
+        - asset: fonts/Barlow-600.ttf
+          weight: 600
+    - family: BarlowSemiCondensed
+      fonts:
+        - asset: fonts/BarlowSemiCondensed-600.ttf
+          weight: 600

@@ -1,6 +1,6 @@
 # Contrat d’API
 
-## Backend (à développer), base `/api`
+## Backend, base `/api`
 Authentification : `Authorization: Bearer <jwt>`. Erreurs : `{"status":422,"message":"..."}`.
 
 | Méthode et route | Corps ou paramètres | Réponse |
@@ -17,6 +17,38 @@ Authentification : `Authorization: Bearer <jwt>`. Erreurs : `{"status":422,"mess
 | GET /predictions, /anomalies, /quality | `buildingId` | résultats du service ML |
 
 CSV d’import : `building,date,kwh`. Le nom `building` correspond à `buildings.nom`.
+
+### Routes ajoutées
+| Méthode et route | Paramètres | Réponse |
+|---|---|---|
+| GET /datasets/{id} | | `{dataset,colonnes,statistiques,lignes}` (exploration) |
+| GET /analytics/buildings | `from,to` | total, moyenne, min, max par bâtiment, classés |
+| GET /analytics/correlations | `from,to` | `[{a,b,correlation}]` |
+
+### Droits
+| Action | UTILISATEUR | ANALYSTE | ADMIN |
+|---|---|---|---|
+| Profil | oui | oui | oui |
+| Bâtiments, relevés, analyses, ML | ses bâtiments (`responsableId`) | tous | tous |
+| Import, datasets | non | oui (supprime les siens) | oui |
+| Utilisateurs, création et modification des bâtiments | non | non | oui |
+
+### Détails
+- `/buildings` accepte aussi `responsableId`. `POST /users` attend `{nom,email,motDePasse,role}`, `PUT /users/{id}` attend `{nom,email,role}`.
+- Mot de passe : 8 à 72 caractères. Jeton valable 120 minutes (`JWT_EXPIRATION_MINUTES`).
+- Codes d’erreur : 400 requête illisible, 401, 403, 404, 409 conflit, 422 validation, 503 service ML indisponible.
+- `buildingId`, `from` et `to` sont facultatifs sur `/readings` et `/analytics/kpis`.
+- `nbAnomalies` compte les anomalies enregistrées : appeler `/anomalies` avant `/analytics/kpis`.
+- `/quality` renvoie `{score,date,origine:"import"}` pour le dernier fichier importé, sinon le calcul sur les relevés en base (`origine:"base"`).
+- Import : une ligne sans kWh, négative, en double, datée dans le futur ou d’un bâtiment inconnu est rejetée avec son motif.
+
+### Exemple
+```bash
+TOKEN=$(curl -s localhost:8081/api/auth/login -H 'Content-Type: application/json' \
+  -d '{"email":"admin@smartenergy.ma","motDePasse":"<ADMIN_PASSWORD>"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["token"])')
+curl -H "Authorization: Bearer $TOKEN" localhost:8081/api/analytics/kpis
+curl -H "Authorization: Bearer $TOKEN" -F file=@ml/data/consumption_raw.csv -F titre=Essai localhost:8081/api/datasets/import
+```
 
 ## Service ML (prêt), port 8000, documentation sur `/docs`
 Corps commun : `{"readings":[{"building_id":1,"date":"2026-09-01","kwh":412.5}]}`
